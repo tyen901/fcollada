@@ -7,6 +7,7 @@
 */
 
 #include "StdAfx.h"
+#include <cmath>
 #include "FArchiveXML.h"
 #include "FCDocument/FCDocument.h"
 #include "FCDocument/FCDAnimated.h"
@@ -94,7 +95,7 @@ bool FArchiveXML::LoadSkinController(FCDObject* object, xmlNode* skinNode)
 	if (jointsNode == NULL || combinerNode == NULL)
 	{
 		FUError::Error(FUError::ERROR_LEVEL, FUError::ERROR_MISSING_ELEMENT, skinNode->line);
-		return status = false;
+		return false;
 	}
 
 	// Gather the inputs for the <joints> element and the <combiner> element
@@ -157,13 +158,14 @@ bool FArchiveXML::LoadSkinController(FCDObject* object, xmlNode* skinNode)
 	}
 
 	// Parse the <vcount> and the <v> elements
-	UInt32List combinerVertexCounts; combinerVertexCounts.reserve(combinerValueCount);
-	Int32List combinerVertexIndices; combinerVertexIndices.reserve(combinerValueCount * 5);
+	UInt32List combinerVertexCounts;
+	Int32List combinerVertexIndices;
 
 	// The <vcount> and the <v> elements are ordered. Read the <vcount> element first.
 	if (!IsEquivalent(firstCombinerValueNode->name, DAE_VERTEXCOUNT_ELEMENT))
 	{
 		FUError::Error(FUError::ERROR_LEVEL, FUError::ERROR_VCOUNT_MISSING, firstCombinerValueNode->line);
+		return false;
 	}
 	const char* content = ReadNodeContentDirect(firstCombinerValueNode);
 	FUStringConversion::ToUInt32List(content, combinerVertexCounts);
@@ -173,7 +175,8 @@ bool FArchiveXML::LoadSkinController(FCDObject* object, xmlNode* skinNode)
 	while (vNode != NULL && vNode->type != XML_ELEMENT_NODE) vNode = vNode->next;
 	if (vNode == NULL || !IsEquivalent(vNode->name, DAE_VERTEX_ELEMENT))
 	{
-		FUError::Error(FUError::ERROR_LEVEL, FUError::ERROR_V_ELEMENT_MISSING, vNode->line);
+		FUError::Error(FUError::ERROR_LEVEL, FUError::ERROR_V_ELEMENT_MISSING, firstCombinerValueNode->line);
+		return false;
 	}
 	content = ReadNodeContentDirect(vNode);
 	FUStringConversion::ToInt32List(content, combinerVertexIndices);
@@ -183,13 +186,26 @@ bool FArchiveXML::LoadSkinController(FCDObject* object, xmlNode* skinNode)
 	if (jointSubIds.size() != invertedBindPoses.size())
 	{
 		FUError::Error(FUError::ERROR_LEVEL, FUError::ERROR_JC_BPMC_NOT_EQUAL, skinNode->line);
+		return false;
 	}
 	if (combinerVertexCounts.size() != combinerValueCount)
 	{
 		FUError::Error(FUError::ERROR_LEVEL, FUError::ERROR_INVALID_VCOUNT, skinNode->line);
+		return false;
 	}
 
+	// Each vertex influence is represented by exactly one joint/weight pair.
+	if (jointIdx < 0 || jointIdx > 1 || weightIdx < 0 || weightIdx > 1 || jointIdx == weightIdx) return false;
+	size_t inputPairs = combinerVertexIndexCount / 2;
+	if (combinerVertexIndexCount % 2 != 0) return false;
+	for (size_t j = 0; j < combinerVertexCounts.size(); ++j)
+	{
+		if (combinerVertexCounts[j] > inputPairs) return false;
+		inputPairs -= combinerVertexCounts[j];
+	}
+	if (inputPairs != 0) return false;
 	// Setup the joint-weight-vertex matches
+
 	skinController->SetInfluenceCount(combinerValueCount);
 	size_t jointCount = jointSubIds.size(), weightCount = weights.size(), offset = 0;
 	for (size_t j = 0; j < combinerValueCount; ++j)
@@ -197,22 +213,23 @@ bool FArchiveXML::LoadSkinController(FCDObject* object, xmlNode* skinNode)
 		FCDSkinControllerVertex* vert = skinController->GetVertexInfluence(j);
 		uint32 localValueCount = combinerVertexCounts[j];
 		vert->SetPairCount(localValueCount);
-		for (size_t i = 0; i < localValueCount && offset < combinerVertexIndexCount - 1; ++i)
+		for (size_t i = 0; i < localValueCount; ++i)
 		{
 			FCDJointWeightPair* pair = vert->GetPair(i);
 			pair->jointIndex = combinerVertexIndices[offset + jointIdx];
 			if (pair->jointIndex < -1 || pair->jointIndex >= (int32) jointCount)
 			{
 				FUError::Error(FUError::WARNING_LEVEL, FUError::WARNING_INVALID_JOINT_INDEX);
-				pair->jointIndex = -1;
+				return false;
 			}
 			uint32 weightIndex = combinerVertexIndices[offset + weightIdx];
 			if (weightIndex >= weightCount)
 			{
 				FUError::Error(FUError::WARNING_LEVEL, FUError::WARNING_INVALID_WEIGHT_INDEX);
-				weightIndex = 0;
+				return false;
 			}
 			pair->weight = weights[weightIndex];
+			if (!std::isfinite(pair->weight) || pair->weight < 0.0f) return false;
 			offset += 2;
 		}
 	}

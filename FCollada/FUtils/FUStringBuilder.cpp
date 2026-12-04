@@ -142,3 +142,7 @@ FCOLLADA_EXPORT void TrickLinker2()
 	extern void TrickLinkerFUStringConversion();
 	TrickLinkerFUStringConversion();
 }
+
+// Emit the template specializations used by the static library.
+template class FUStringBuilderT<char>;
+template class FUStringBuilderT<fchar>;

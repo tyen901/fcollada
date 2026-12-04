@@ -317,3 +317,26 @@ extern void TrickLinkerFUStringConversion(void)
 	FUStringConversion::ToInterleavedUInt32List(c, pul);
 	FUStringConversion::ToInterleavedUInt32List(fc, pul);
 }
+
+// Emit the template specializations used by the static library.
+template FMVector2 FUStringConversion::ToVector2<char>(const char**);
+template FMVector3 FUStringConversion::ToVector3<char>(const char**);
+template FMVector4 FUStringConversion::ToVector4<char>(const char**);
+template bool FUStringConversion::ToBoolean<char>(const char*);
+template bool FUStringConversion::ToBoolean<fchar>(const fchar*);
+template uint32 FUStringConversion::HexToUInt32<char>(const char**, uint32);
+template uint32 FUStringConversion::HexToUInt32<fchar>(const fchar**, uint32);
+template void FUStringConversion::ToString<char>(FUStringBuilderT<char>&, const FMVector2&);
+template void FUStringConversion::ToString<char>(FUStringBuilderT<char>&, const FMVector3&);
+template void FUStringConversion::ToString<char>(FUStringBuilderT<char>&, const FMVector4&);
+template void FUStringConversion::ToString<char>(FUStringBuilderT<char>&, const FloatList&);
+template void FUStringConversion::ToString<char>(FUStringBuilderT<char>&, const uint32*, size_t);
+template void FUStringConversion::ToDateTime<char>(const char*, FUDateTime&);
+template void FUStringConversion::ToBooleanList<char>(const char*, BooleanList&);
+template void FUStringConversion::ToFloatList<char>(const char*, FloatList&);
+template void FUStringConversion::ToInt32List<char>(const char*, Int32List&);
+template void FUStringConversion::ToUInt32List<char>(const char*, UInt32List&);
+template void FUStringConversion::ToInterleavedFloatList<char>(const char*, fm::pvector<FloatList>&);
+template void FUStringConversion::ToInterleavedUInt32List<char>(const char*, fm::pvector<UInt32List>&);
+template void FUStringConversion::ToMatrixList<char>(const char*, FMMatrix44List&);
+template void FUStringConversion::ToVector3List<char>(const char*, FMVector3List&);

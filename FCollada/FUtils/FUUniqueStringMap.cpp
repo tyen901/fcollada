@@ -101,3 +101,7 @@ void FUUniqueStringMapT<CH>::erase(const fm::stringT<CH>& str)
 		itV->second.erase(suffix);
 	}
 }
+
+// Emit the template specializations used by the static library.
+template class FUUniqueStringMapT<char>;
+template class FUUniqueStringMapT<fchar>;

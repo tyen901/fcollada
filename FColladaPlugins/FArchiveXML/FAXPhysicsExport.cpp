@@ -342,3 +342,6 @@ xmlNode* FArchiveXML::AddPhysicsParameter(xmlNode* parentNode, const char* name,
 	}
 	return paramNode;
 }
+
+// Emit the template specializations used by the static library.
+template xmlNode* FArchiveXML::AddPhysicsParameter<FMVector3, 0>(xmlNode*, const char*, FCDParameterAnimatableT<FMVector3, 0>&);

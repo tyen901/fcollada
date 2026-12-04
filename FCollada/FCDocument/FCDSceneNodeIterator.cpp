@@ -29,3 +29,7 @@ extern void TrickLinker3()
 	it1.IsDone();
 	it2.IsDone();
 }
+
+// Emit the template specializations used by the static library.
+template class FCDSceneNodeIteratorT<FCDSceneNode>;
+template class FCDSceneNodeIteratorT<const FCDSceneNode>;

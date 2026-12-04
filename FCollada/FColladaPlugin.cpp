@@ -30,34 +30,8 @@ ImplementObjectType(FCPArchive);
 //
 ImplementObjectType(FColladaPluginManager);
 
-FColladaPluginManager::FColladaPluginManager()
-:	loader(NULL)
-{
-	// Create the plug-in loader and create all the FCollada plug-ins.
-	loader = new FUPluginManager(FC("*.fcp|*.fvp"));
-	loader->LoadPlugins(FUPlugin::GetClassType());
-
-	// Retrieve and sort the plug-ins.
-	size_t pluginCount = loader->GetLoadedPluginCount();
-	for (size_t i = 0; i < pluginCount; ++i)
-	{
-		FUPlugin* _plugin = loader->GetLoadedPlugin(i);
-		if (_plugin->HasType(FCPExtraTechnique::GetClassType()))
-		{
-			FCPExtraTechnique* plugin = (FCPExtraTechnique*) _plugin;
-			const char* profileName = plugin->GetProfileName();
-			if (profileName != NULL && profileName[0] != 0)
-			{
-				extraTechniquePlugins.push_back(plugin);
-			}
-		}
-		else if (_plugin->HasType(FCPArchive::GetClassType()))
-		{
-			archivePlugins.push_back((FCPArchive*)_plugin);
-		}
-	}
-
-}
+// UE3 links and registers FArchiveXML statically.
+FColladaPluginManager::FColladaPluginManager() : loader(NULL) {}
 
 FColladaPluginManager::~FColladaPluginManager()
 {

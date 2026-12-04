@@ -8,6 +8,7 @@
 
 #include "StdAfx.h"
 #include "FUXmlDocument.h"
+#include <limits.h>
 #include "FUXmlWriter.h"
 #include "FUFileManager.h"
 #include "FUFile.h"
@@ -36,7 +37,7 @@ FUXmlDocument::FUXmlDocument(FUFileManager* manager, const fchar* _filename, boo
 			file->Close();
 
 			// Open the given XML file.
-			xmlDocument = xmlParseMemory((const char*) fileData, fileLength);
+			xmlDocument = fileLength <= INT_MAX ? xmlReadMemory((const char*) fileData, (int)fileLength, NULL, NULL, XML_PARSE_NONET | XML_PARSE_NO_XXE) : NULL;
 			SAFE_DELETE_ARRAY(fileData);
 		}
 		SAFE_DELETE(file);
@@ -64,14 +65,14 @@ FUXmlDocument::FUXmlDocument(const char* data, size_t length)
 	}
 
 	// Open the given XML file.
-	xmlDocument = xmlParseMemory(data, length);
+	xmlDocument = length <= INT_MAX ? xmlReadMemory(data, (int)length, NULL, NULL, XML_PARSE_NONET | XML_PARSE_NO_XXE) : NULL;
 }
 
 FUXmlDocument::~FUXmlDocument()
 {
 	// Release the XML document
 	ReleaseXmlData();
-	xmlCleanupParser();
+
 }
 
 xmlNode* FUXmlDocument::GetRootNode()

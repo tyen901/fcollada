@@ -399,7 +399,7 @@ bool FArchiveXML::ImportFile(const fchar* filePath, FCDocument* fcdocument)
 		}
 
 		// Clean-up the XML reader
-		xmlCleanupParser();
+
 		FArchiveXML::ClearIntermediateData();
 	}
 	_FCATCH_ALL
@@ -442,7 +442,7 @@ bool FArchiveXML::ImportFileFromMemory(const fchar* filePath, FCDocument* fcdocu
 		}
 
 		// Clean-up the XML reader
-		xmlCleanupParser();
+
 		FArchiveXML::ClearIntermediateData();
     }
     _FCATCH_ALL
@@ -525,8 +525,8 @@ bool FArchiveXML::EndExport(fm::vector<uint8>& outData)
 	xmlOutputBufferPtr buf = xmlAllocOutputBuffer(NULL);
 	xmlNodeDumpOutput(buf, rootNode->doc, rootNode, 0, 0, NULL);
 
-	outData.resize(buf->buffer->use * sizeof(xmlChar));
-	memcpy(outData.begin(), buf->buffer->content, outData.size());
+	outData.resize(xmlOutputBufferGetSize(buf) * sizeof(xmlChar));
+	memcpy(outData.begin(), xmlOutputBufferGetContent(buf), outData.size());
 
 	xmlOutputBufferClose(buf);
 	daeDocument.ReleaseXmlData();
